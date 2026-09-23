@@ -7,7 +7,7 @@ plugins {
 }
 
 group 'tech.aomi.common'
-version '2.1.11'
+version '2.1.12'
 
 java {
     toolchain {
@@ -38,7 +38,7 @@ dependencies {
 
     compileOnly 'commons-codec:commons-codec:1.16.1'
 
-    compileOnly 'tech.aomi.common:exception:1.0.2-SNAPSHOT'
+    compileOnly 'tech.aomi.common:exception:1.0.3-SNAPSHOT'
     compileOnly 'tech.aomi.common:utils:1.0.14_1-SNAPSHOT'
     compileOnly 'tech.aomi.common:message:1.0.2'
 

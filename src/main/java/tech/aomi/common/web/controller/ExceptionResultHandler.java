@@ -13,6 +13,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tech.aomi.common.exception.ErrorCode;
 import tech.aomi.common.exception.ServiceException;
 import tech.aomi.common.message.exception.MessageConvertException;
+import tech.aomi.common.message.exception.MessageDecryptException;
 import tech.aomi.common.message.exception.MessageVerifyException;
 import tech.aomi.common.utils.MapBuilder;
 
@@ -36,8 +37,9 @@ public class ExceptionResultHandler {
             .put(MethodArgumentNotValidException.class.getName(), (t) -> methodArgumentNotValidException((MethodArgumentNotValidException) t))
             .put(NoResourceFoundException.class.getName(), (t) -> noResourceFoundException((NoResourceFoundException) t))
 
-            .put(MessageVerifyException.class.getName(), (t) -> messageVerifyException((MessageVerifyException) t))
             .put(MessageConvertException.class.getName(), (t) -> messageConvertException((MessageConvertException) t))
+            .put(MessageDecryptException.class.getName(), (t) -> messageDecryptException((MessageDecryptException) t))
+            .put(MessageVerifyException.class.getName(), (t) -> messageVerifyException((MessageVerifyException) t))
 
             .put(ServiceException.class.getName(), (t) -> servicesException((ServiceException) t))
 
@@ -56,6 +58,10 @@ public class ExceptionResultHandler {
 
     public static Result messageConvertException(MessageConvertException t) {
         return Result.create(ErrorCode.PARAMS_ERROR, t.getMessage(), null);
+    }
+
+    public static Result messageDecryptException(MessageDecryptException t) {
+        return Result.create(ErrorCode.MESSAGE_DECRYPT, t.getMessage(), null);
     }
 
     public static Result illegalArgumentException(Throwable e) {
