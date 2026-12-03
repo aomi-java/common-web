@@ -44,6 +44,7 @@ public abstract class AbstractMessageSignVerifyFilter extends OncePerRequestFilt
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
+        RequestMessage message = null;
         try {
             MessageContent content;
             MessageService messageService;
@@ -55,13 +56,13 @@ public abstract class AbstractMessageSignVerifyFilter extends OncePerRequestFilt
                     String value = request.getParameter(name);
                     data.put(name, value);
                 }
-                var message = new RequestMessage(data);
+                message = new RequestMessage(data);
                 messageService = this.getMessageService(request, message);
 
                 content = messageService.parse(message);
             } else {
                 byte[] requestBody = StreamUtils.copyToByteArray(request.getInputStream());
-                var message = this.messageEncodeDecodeService.byte2Message(requestBody, RequestMessage.class);
+                message = this.messageEncodeDecodeService.byte2Message(requestBody, RequestMessage.class);
                 messageService = this.getMessageService(request, message);
                 content = messageService.parse(message);
             }
@@ -81,6 +82,17 @@ public abstract class AbstractMessageSignVerifyFilter extends OncePerRequestFilt
 
         } catch (Exception ex) {
             var result = ExceptionResultHandler.getResult(ex);
+            var body = result.getBody();
+            LOGGER.warn("报文验签失败: method={} uri={} clientId={} remoteAddr={} xff={} code={} describe={} error={}",
+                    request.getMethod(),
+                    request.getRequestURI(),
+                    message == null ? null : message.getClientId(),
+                    request.getRemoteAddr(),
+                    request.getHeader("X-Forwarded-For"),
+                    body == null ? null : body.getStatus(),
+                    body == null ? null : body.getDescribe(),
+                    ex.getMessage(),
+                    ex);
             if (!response.isCommitted()) {
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                 response.getOutputStream().write(messageEncodeDecodeService.message2Byte(result.getBody()));
